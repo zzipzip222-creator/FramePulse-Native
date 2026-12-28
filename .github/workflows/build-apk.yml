@@ -3,9 +3,13 @@ name: Build Android APK
 on:
   push:
     branches: [ main ]
+    tags: [ "v*" ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -37,8 +41,28 @@ jobs:
       - name: Build Debug APK
         run: gradle :app:assembleDebug --no-daemon
 
+      - name: Prepare Release APK
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk "FramePulseNative-${{ github.ref_name }}-debug.apk"
+          sha256sum "FramePulseNative-${{ github.ref_name }}-debug.apk"
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: FramePulseNative-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: FramePulseNative-*.apk
+
+      - name: Publish GitHub Release on version tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ github.ref_name }}"
+          APK="FramePulseNative-${TAG}-debug.apk"
+          SHA=$(sha256sum "$APK" | awk '{print $1}')
+          NOTES=$(printf '### FramePulse Native %s (Debug APK)\n\nAplikasi full native Android (**Kotlin + C++20 NDK/CMake + ADPF + Shizuku**) untuk menstabilkan FPS dan mengelola memori secara asli & aman.\n\n**ABI Included (16 KB page-size aligned):** `arm64-v8a`, `armeabi-v7a`, `x86_64`\n**Requirements:** Android 8.0+ (API 26), Target SDK 35\n**SHA-256:** `%s`\n' "$TAG" "$SHA")
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+          else
+            gh release create "$TAG" "$APK" --title "FramePulse Native $TAG" --notes "$NOTES"
+          fi

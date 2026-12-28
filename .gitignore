@@ -1,0 +1,19 @@
+# Gradle & build outputs
+.gradle/
+build/
+app/build/
+app/.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+# Local config
+local.properties
+.DS_Store
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/

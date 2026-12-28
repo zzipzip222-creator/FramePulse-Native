@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_home"
+        android:icon="@drawable/ic_home_tab"
+        android:title="Stabilizer" />
+    <item
+        android:id="@+id/nav_memory"
+        android:icon="@drawable/ic_memory_tab"
+        android:title="Native RAM" />
+    <item
+        android:id="@+id/nav_injector"
+        android:icon="@drawable/ic_game_tab"
+        android:title="Injector" />
+    <item
+        android:id="@+id/nav_diagnostics"
+        android:icon="@drawable/ic_diag_tab"
+        android:title="Diagnostik" />
+</menu>
